@@ -1,0 +1,438 @@
+# =============================================================================
+# Universal .gitignore
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Operating systems
+# -----------------------------------------------------------------------------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.DocumentRevisions-V100
+.TemporaryItems
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# Linux
+*~
+.directory
+.fuse_hidden*
+.nfs*
+.Trash-*
+
+# -----------------------------------------------------------------------------
+# Editors and IDEs
+# -----------------------------------------------------------------------------
+# JetBrains (IntelliJ, PyCharm, WebStorm, etc.)
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Visual Studio Code (keep shared team settings)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Vim / Emacs / Sublime / Nano
+*.swp
+*.swo
+*.swn
+[._]*.s[a-v][a-z]
+Session.vim
+.netrwhist
+\#*\#
+.\#*
+*.sublime-workspace
+*.sublime-project
+*.save
+
+# Eclipse / NetBeans
+.classpath
+.project
+.settings/
+.metadata/
+nbproject/
+nbbuild/
+nbdist/
+
+# Xcode
+xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+
+# -----------------------------------------------------------------------------
+# Secrets and environment files (NEVER commit these)
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+secrets.json
+secrets.yml
+secrets.yaml
+credentials.json
+service-account*.json
+*.secret
+*.secrets
+
+# -----------------------------------------------------------------------------
+# Logs and temporary files
+# -----------------------------------------------------------------------------
+*.log
+logs/
+log/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.cache
+tmp/
+temp/
+.tmp/
+
+# -----------------------------------------------------------------------------
+# Archives and binaries
+# -----------------------------------------------------------------------------
+*.7z
+*.dmg
+*.gz
+*.iso
+*.rar
+*.tar
+*.tgz
+*.zip
+*.exe
+*.dll
+*.so
+*.dylib
+*.bin
+
+# -----------------------------------------------------------------------------
+# Node.js / JavaScript / TypeScript
+# -----------------------------------------------------------------------------
+node_modules/
+jspm_packages/
+bower_components/
+.npm
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+.node_repl_history
+*.tgz
+
+# Frameworks and bundlers
+.next/
+.nuxt/
+.svelte-kit/
+.angular/
+.astro/
+.parcel-cache/
+.turbo/
+.vercel/
+.netlify/
+.serverless/
+.vite/
+.docusaurus/
+.expo/
+.cache/
+
+# Build output
+dist/
+build/
+coverage/
+.nyc_output/
+storybook-static/
+
+# -----------------------------------------------------------------------------
+# Python
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.eggs/
+develop-eggs/
+downloads/
+eggs/
+parts/
+sdist/
+wheels/
+share/python-wheels/
+pip-log.txt
+pip-delete-this-directory.txt
+.installed.cfg
+MANIFEST
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+virtualenv/
+.Python
+pyvenv.cfg
+
+# Testing / tooling
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+.pdm.toml
+.pdm-python
+__pypackages__/
+celerybeat-schedule
+celerybeat.pid
+
+# -----------------------------------------------------------------------------
+# Java / Kotlin / Scala / Android
+# -----------------------------------------------------------------------------
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+target/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+.mvn/timing.properties
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+.bsp/
+.metals/
+.bloop/
+
+# -----------------------------------------------------------------------------
+# C / C++
+# -----------------------------------------------------------------------------
+*.o
+*.obj
+*.a
+*.lib
+*.lo
+*.la
+*.slo
+*.ko
+*.elf
+*.out
+*.gch
+*.pch
+*.pdb
+*.ilk
+*.exp
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile.in
+compile_commands.json
+.ccls-cache/
+
+# -----------------------------------------------------------------------------
+# C# / .NET
+# -----------------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+project.lock.json
+*.csproj.user
+TestResults/
+*.VisualState.xml
+
+# -----------------------------------------------------------------------------
+# Go
+# -----------------------------------------------------------------------------
+*.test
+*.prof
+go.work
+vendor/
+
+# -----------------------------------------------------------------------------
+# Rust
+# -----------------------------------------------------------------------------
+/target/
+**/*.rs.bk
+# Uncomment for libraries (keep Cargo.lock for binaries/applications):
+# Cargo.lock
+
+# -----------------------------------------------------------------------------
+# Ruby
+# -----------------------------------------------------------------------------
+*.gem
+*.rbc
+.bundle/
+.byebug_history
+.rspec_status
+/.yardoc/
+/_yardoc/
+/doc/
+/rdoc/
+/pkg/
+/spec/reports/
+.sass-cache/
+
+# -----------------------------------------------------------------------------
+# PHP
+# -----------------------------------------------------------------------------
+/vendor/
+.phpunit.result.cache
+.php-cs-fixer.cache
+.phpunit.cache/
+composer.phar
+/storage/*.key
+/public/storage
+/public/hot
+
+# -----------------------------------------------------------------------------
+# Swift / iOS / Dart / Flutter
+# -----------------------------------------------------------------------------
+.build/
+Pods/
+*.xcuserstate
+.swiftpm/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+
+# -----------------------------------------------------------------------------
+# Infrastructure / DevOps
+# -----------------------------------------------------------------------------
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Vagrant / Docker / Ansible
+.vagrant/
+docker-compose.override.yml
+*.retry
+
+# Kubernetes / Helm
+*.kubeconfig
+charts/*.tgz
+
+# -----------------------------------------------------------------------------
+# Databases and local data
+# -----------------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+*.sql.gz
+*.rdb
+dump.rdb
+
+# -----------------------------------------------------------------------------
+# Documentation / LaTeX / Office temp files
+# -----------------------------------------------------------------------------
+*.aux
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.bbl
+*.blg
+~$*
+.~lock.*#
+
+# -----------------------------------------------------------------------------
+# Misc
+# -----------------------------------------------------------------------------
+.history/
+.terraform.lock.hcl.bak
+*.pid
+*.seed
+*.pid.lock
+.sass-cache/
+.dropbox
+.dropbox.attr
+.dropbox.cache
