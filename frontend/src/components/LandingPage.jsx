@@ -37,9 +37,14 @@ export default function LandingPage() {
     <div className="lp-shell">
       <nav className="lp-nav">
         <span className="lp-nav-brand">🚗 CarValuate</span>
-        <button className="lp-nav-cta" onClick={() => navigate("/predict")}>
-          Try it free →
-        </button>
+        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+          <button className="lp-btn-ghost" style={{ padding: "8px 16px", fontSize: "0.88rem" }} onClick={() => navigate("/depreciation")}>
+            Depreciation Analysis
+          </button>
+          <button className="lp-nav-cta" onClick={() => navigate("/predict")}>
+            Try it free →
+          </button>
+        </div>
       </nav>
 
       <section className="lp-hero">
@@ -56,7 +61,9 @@ export default function LandingPage() {
           <button className="lp-btn-primary" onClick={() => navigate("/predict")}>
             Get your free estimate →
           </button>
-          <a className="lp-btn-ghost" href="#how-it-works">See how it works</a>
+          <button className="lp-btn-ghost" onClick={() => navigate("/depreciation")}>
+            Depreciation Analysis
+          </button>
         </div>
         <p className="lp-hero-note">No account needed · Free forever · Results in &lt; 1 second</p>
 

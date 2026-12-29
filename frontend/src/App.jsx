@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import PredictionForm from "./components/PredictionForm";
 import PredictionResult from "./components/PredictionResult";
 
@@ -85,6 +86,11 @@ function App() {
         <p className="eyebrow">SMART VEHICLE VALUATION</p>
         <h1 id="page-title">🚗 Second-Hand Car Price Predictor</h1>
         <p>Estimate the market price of your used car using machine learning.</p>
+        <p style={{ marginTop: "12px" }}>
+          <Link to="/depreciation" style={{ color: "#147b70", fontWeight: 700, textDecoration: "none" }}>
+            Explore Car Depreciation Analysis →
+          </Link>
+        </p>
       </section>
 
       <section className="workspace" aria-label="Car valuation form">

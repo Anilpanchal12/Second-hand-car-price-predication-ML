@@ -11,13 +11,21 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from database import init_db
+from depreciation import (
+    DEFAULT_MILEAGE_SCENARIOS,
+    calculate_depreciation_forecast,
+    calculate_mileage_impact,
+)
+from routers_master import locations_router, vehicles_router
 
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
@@ -244,6 +252,7 @@ async def lifespan(app: FastAPI):
     app.state.model_load_error = None
 
     try:
+        init_db()
         model = joblib.load(MODEL_PATH)
         _validate_loaded_model(model)
         app.state.model = model
@@ -271,6 +280,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
+
+app.include_router(vehicles_router)
+app.include_router(locations_router)
 
 
 def _loaded_model_or_error(request: Request) -> Any:
@@ -306,12 +318,97 @@ def options(request: Request) -> dict[str, Any]:
     return available_options
 
 
+def _predict_price_with_model(model: Any, payload: PredictionRequest) -> int:
+    """Run the existing sklearn Pipeline for a validated vehicle payload."""
+    model_input = _make_model_input(payload)
+    prediction = float(model.predict(model_input)[0])
+    return int(round(prediction))
+
+
+class DepreciationVehicleInput(BaseModel):
+    """Inputs for assumption-based depreciation analysis of a single vehicle."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    current_price: float | None = Field(default=None, gt=0, le=100_000_000)
+    vehicle_details: PredictionRequest | None = None
+    yr_mfr: int = Field(ge=1900, le=REFERENCE_YEAR)
+    kms_run: int = Field(ge=0, le=5_000_000)
+    expected_annual_kms: int = Field(default=12_000, ge=0, le=200_000)
+    fuel_type: str = TEXT_FIELD
+    transmission: str = TEXT_FIELD
+    make: str | None = Field(default=None, max_length=200)
+    model: str | None = Field(default=None, max_length=200)
+    variant: str | None = Field(default=None, max_length=200)
+    car_rating: str | None = Field(default="good", max_length=200)
+    forecast_years: Literal[3, 4, 5] = 3
+
+    @model_validator(mode="after")
+    def validate_price_source(self) -> "DepreciationVehicleInput":
+        if self.current_price is None and self.vehicle_details is None:
+            raise ValueError(
+                "Provide either current_price or vehicle_details to estimate the starting value."
+            )
+        return self
+
+
+class MileageImpactRequest(BaseModel):
+    """Inputs for comparing depreciation across annual mileage scenarios."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    current_price: float | None = Field(default=None, gt=0, le=100_000_000)
+    vehicle_details: PredictionRequest | None = None
+    yr_mfr: int = Field(ge=1900, le=REFERENCE_YEAR)
+    kms_run: int = Field(ge=0, le=5_000_000)
+    fuel_type: str = TEXT_FIELD
+    transmission: str = TEXT_FIELD
+    car_rating: str | None = Field(default="good", max_length=200)
+    forecast_years: Literal[3, 4, 5] = 3
+    scenarios: list[int] | None = Field(default=None, min_length=1, max_length=8)
+
+    @model_validator(mode="after")
+    def validate_inputs(self) -> "MileageImpactRequest":
+        if self.current_price is None and self.vehicle_details is None:
+            raise ValueError(
+                "Provide either current_price or vehicle_details to estimate the starting value."
+            )
+        if self.scenarios is not None and any(km < 0 or km > 200_000 for km in self.scenarios):
+            raise ValueError("Each annual mileage scenario must be between 0 and 200,000 km/year.")
+        return self
+
+
+def _resolve_starting_price(
+    request: Request,
+    current_price: float | None,
+    vehicle_details: PredictionRequest | None,
+) -> tuple[int, str]:
+    """Use user-provided price if present, otherwise predict with the loaded ML model."""
+    if current_price is not None:
+        return int(round(current_price)), "user_provided"
+    assert vehicle_details is not None
+    model = _loaded_model_or_error(request)
+    try:
+        predicted = _predict_price_with_model(model, vehicle_details)
+    except Exception:
+        logger.exception("Model prediction failed during depreciation analysis.")
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to estimate starting vehicle price using the ML model.",
+        )
+    if predicted <= 0:
+        raise HTTPException(
+            status_code=422,
+            detail="Estimated starting price from the model must be greater than zero.",
+        )
+    return predicted, "ml_model"
+
+
 @app.post("/predict")
 def predict(payload: PredictionRequest, request: Request) -> dict[str, bool | int | str]:
     model = _loaded_model_or_error(request)
     try:
-        model_input = _make_model_input(payload)
-        prediction = float(model.predict(model_input)[0])
+        predicted_price = _predict_price_with_model(model, payload)
     except Exception:
         logger.exception("Prediction failed for a validated request.")
         raise HTTPException(
@@ -321,9 +418,74 @@ def predict(payload: PredictionRequest, request: Request) -> dict[str, bool | in
 
     return {
         "success": True,
-        "predicted_price": int(round(prediction)),
+        "predicted_price": predicted_price,
         "currency": "INR",
     }
+
+
+@app.post("/depreciation/predict")
+def depreciation_predict(payload: DepreciationVehicleInput, request: Request) -> dict[str, Any]:
+    starting_price, price_source = _resolve_starting_price(
+        request, payload.current_price, payload.vehicle_details
+    )
+    try:
+        result = calculate_depreciation_forecast(
+            current_price=starting_price,
+            yr_mfr=payload.yr_mfr,
+            kms_run=payload.kms_run,
+            expected_annual_kms=payload.expected_annual_kms,
+            fuel_type=payload.fuel_type,
+            transmission=payload.transmission,
+            car_rating=payload.car_rating,
+            forecast_years=payload.forecast_years,
+            reference_year=REFERENCE_YEAR,
+            price_source=price_source,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception:
+        logger.exception("Depreciation forecast calculation failed.")
+        raise HTTPException(status_code=500, detail="Unable to calculate depreciation forecast.")
+
+    result["vehicle"] = {
+        "make": payload.make,
+        "model": payload.model,
+        "variant": payload.variant,
+        "yr_mfr": payload.yr_mfr,
+        "kms_run": payload.kms_run,
+        "expected_annual_kms": payload.expected_annual_kms,
+        "fuel_type": payload.fuel_type,
+        "transmission": payload.transmission,
+        "car_rating": payload.car_rating,
+    }
+    return result
+
+
+@app.post("/depreciation/mileage-impact")
+def depreciation_mileage_impact(payload: MileageImpactRequest, request: Request) -> dict[str, Any]:
+    starting_price, price_source = _resolve_starting_price(
+        request, payload.current_price, payload.vehicle_details
+    )
+    try:
+        result = calculate_mileage_impact(
+            current_price=starting_price,
+            yr_mfr=payload.yr_mfr,
+            kms_run=payload.kms_run,
+            fuel_type=payload.fuel_type,
+            transmission=payload.transmission,
+            car_rating=payload.car_rating,
+            forecast_years=payload.forecast_years,
+            scenarios=payload.scenarios or list(DEFAULT_MILEAGE_SCENARIOS),
+            reference_year=REFERENCE_YEAR,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception:
+        logger.exception("Mileage impact calculation failed.")
+        raise HTTPException(status_code=500, detail="Unable to calculate mileage impact.")
+
+    result["price_source"] = price_source
+    return result
 
 
 if __name__ == "__main__":
